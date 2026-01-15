@@ -45,9 +45,9 @@ class OCR(val context: Context) {
 
     /**
      *
-     * 初始化模型（同步）
+     * Initialize Model (Sync)
      *
-     * @param config 配置信息
+     * @param config Configuration
      *
      * */
     @WorkerThread
@@ -70,10 +70,10 @@ class OCR(val context: Context) {
     }
 
     /**
-     * 初始化模型（异步）
+     * Initialize Model (Async)
      *
-     * @param config 配置信息
-     * @param callback 初始化回调
+     * @param config Configuration
+     * @param callback Initialization callback
      * */
     @MainThread
     fun initModel(config: OcrConfig? = null, callback: OcrInitCallback) {
@@ -86,7 +86,7 @@ class OCR(val context: Context) {
                             callback.onSuccess()
                         }
                         else {
-                            callback.onFail(InitModelException("未知错误"))
+                            callback.onFail(InitModelException("Unknown error"))
                         }
                     }
                 },
@@ -101,18 +101,18 @@ class OCR(val context: Context) {
 
 
     /**
-     * 开始运行识别模型（同步）
+     * Start Recognition Model (Sync)
      *
-     * @param bitmap 欲识别的图片
+     * @param bitmap Image to recognize
      * */
     @WorkerThread
     fun runSync(bitmap: Bitmap): Result<OcrResult> {
 
         if (!predictor.isLoaded()) {
-            return Result.failure(RunModelException("请先加载模型！"))
+            return Result.failure(RunModelException("Please load the model first!"))
         }
         else {
-            predictor.setInputImage(bitmap) // 载入图片
+            predictor.setInputImage(bitmap) // Load Image
 
             runModel().fold({
                 return if (it) {
@@ -124,7 +124,7 @@ class OCR(val context: Context) {
                     )
                     Result.success(ocrResult)
                 } else {
-                    Result.failure(RunModelException("请检查模型是否已成功加载！"))
+                    Result.failure(RunModelException("Please check if the model is loaded successfully!"))
                 }
             }, {
                 return Result.failure(it)
@@ -133,10 +133,10 @@ class OCR(val context: Context) {
     }
 
     /**
-     * 开始运行识别模型（异步）
+     * Start Recognition Model (Async)
      *
-     * @param bitmap 欲识别的图片
-     * @param callback 识别结果回调
+     * @param bitmap Image to recognize
+     * @param callback Recognition Result Callback
      * */
     @MainThread
     fun run(bitmap: Bitmap, callback: OcrRunCallback) {
@@ -157,7 +157,7 @@ class OCR(val context: Context) {
     }
 
     /**
-     * 释放模型
+     * Release Model
      * */
     fun releaseModel() {
         predictor.releaseModel()

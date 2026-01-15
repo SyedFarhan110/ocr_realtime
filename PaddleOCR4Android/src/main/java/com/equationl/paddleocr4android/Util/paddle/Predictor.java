@@ -107,7 +107,7 @@ public class Predictor {
                 !new File(config.detModelFilename).canRead() ||
                 !new File(config.detModelFilename).canRead()
         ) {
-            throw new InitModelException("无法读取模型，请检查模型路径是否正确且是否有权限读取！");
+            throw new InitModelException("Unable to read model, please check if the model path is correct and if you have read permission!");
         }
         paddlePredictor = new OCRPredictorNative(config);
 
@@ -123,6 +123,15 @@ public class Predictor {
             paddlePredictor.destory();
             paddlePredictor = null;
         }
+        // Clean up bitmaps
+        if (inputImage != null) {
+            inputImage.recycle();
+            inputImage = null;
+        }
+        if (outputImage != null) {
+            outputImage.recycle();
+            outputImage = null;
+        }
         isLoaded = false;
         cpuThreadNum = 1;
         cpuPowerMode = "LITE_POWER_HIGH";
@@ -135,7 +144,7 @@ public class Predictor {
         wordLabels.add("black");
         // Load word labels from file
         try {
-            // 不使用 label
+            // Do not use label
             if (labelPath == null) {
                 wordLabels.clear();
                 return true;
@@ -166,7 +175,7 @@ public class Predictor {
 
     public boolean runModel(boolean run_det, boolean run_cls, boolean run_rec) throws RunModelException {
         if (inputImage == null || !isLoaded()) {
-            throw new RunModelException("输入图片为空或模型为加载");
+            throw new RunModelException("Input image is empty or model is not loaded");
         }
 
         // Warm up
@@ -235,6 +244,8 @@ public class Predictor {
         if (image == null) {
             return;
         }
+        // Don't recycle here - outputImage depends on inputImage
+        // Instead, we reuse the same reusable bitmaps from CameraActivity
         this.inputImage = image.copy(Bitmap.Config.ARGB_8888, true);
     }
 
@@ -280,7 +291,11 @@ public class Predictor {
             outputResultSb.append(sb).append("\n");
         }
         outputResult = outputResultSb.toString();
-        outputImage = inputImage;
+        // Create a copy of inputImage for outputImage to prevent issues when inputImage changes
+        if (outputImage != null && outputImage != inputImage) {
+            outputImage.recycle();
+        }
+        outputImage = inputImage.copy(Bitmap.Config.ARGB_8888, true);
 
         if (isDrwwTextPositionBox) {
             Canvas canvas = new Canvas(outputImage);

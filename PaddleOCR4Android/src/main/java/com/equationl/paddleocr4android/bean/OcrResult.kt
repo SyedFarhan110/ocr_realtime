@@ -6,19 +6,19 @@ import java.util.ArrayList
 
 data class OcrResult(
     /**
-     * 简单识别结果
+     * Simple Recognition Result
      * */
     val simpleText: String,
     /**
-    * 识别耗时
+    * Inference Time
     * */
     val inferenceTime: Float,
     /**
-     * 框选出文字位置的图像
+     * Image with text box
      * */
     val imgWithBox: Bitmap,
     /**
-     * 原始识别结果
+     * Original Recognition Result
      * */
     val outputRawResult: ArrayList<OcrResultModel>,
     )

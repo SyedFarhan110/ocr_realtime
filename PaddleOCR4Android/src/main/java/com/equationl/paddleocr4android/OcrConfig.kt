@@ -4,19 +4,19 @@ import com.equationl.paddleocr4android.bean.OcrResult
 
 data class OcrConfig(
     /**
-     * 模型路径（默认为 assets 目录下的预装模型）
+     * Model path (defaults to pre-installed models in assets directory)
      *
-     * 如果该值以 "/" 开头则认为是自定义路径，程序会直接从该路径加载模型；
-     * 否则认为该路径传入的是 assets 下的文件，则将其复制到 cache 目录下后加载
+     * If the value starts with "/", it is considered a custom path, and the program will load the model directly from that path;
+     * Otherwise, it is considered a file under assets, and it will be copied to the cache directory before loading.
      *
      * */
     var modelPath:String = "models/ocr_v2_for_cpu",
     /**
-     * label 词组列表路径(程序返回的识别结果是该词组列表的索引)
+     * Label list path (the recognition result returned by the program is the index of this list)
      * */
     var labelPath: String? = "labels/ppocr_keys_v1.txt",
     /**
-     * 使用的CPU线程数
+     * Number of CPU threads to use
      * */
     var cpuThreadNum: Int = 4,
     /**
@@ -31,43 +31,43 @@ data class OcrConfig(
     var detLongSize: Int = 960,
 
     /**
-     * 检测模型文件名
+     * Detection model filename
      * */
     var detModelFilename: String = "ch_ppocr_mobile_v2.0_det_opt.nb",
 
     /**
-     * 识别模型文件名
+     * Recognition model filename
      * */
     var recModelFilename: String = "ch_ppocr_mobile_v2.0_rec_opt.nb",
 
     /**
-     * 分类模型文件名
+     * Classification model filename
      * */
     var clsModelFilename: String = "ch_ppocr_mobile_v2.0_cls_opt.nb",
 
     /**
-     * 是否运行检测模型
+     * Whether to run the detection model
      * */
     var isRunDet: Boolean = true,
 
     /**
-     * 是否运行分类模型
+     * Whether to run the classification model
      * */
     var isRunCls: Boolean = true,
 
     /**
-     * 是否运行识别模型
+     * Whether to run the recognition model
      * */
     var isRunRec: Boolean = true,
 
     var isUseOpencl: Boolean = false,
 
     /**
-     * 是否绘制文字位置
+     * Whether to draw text positions
      *
-     * 如果为 true， [OcrResult.imgWithBox] 返回的是在输入 Bitmap 上绘制出文本位置框的 Bitmap
+     * If true, [OcrResult.imgWithBox] returns a Bitmap with text position boxes drawn on the input Bitmap
      *
-     * 否则，[OcrResult.imgWithBox] 将会直接返回输入 Bitmap
+     * Otherwise, [OcrResult.imgWithBox] will directly return the input Bitmap
      * */
     var isDrwwTextPositionBox: Boolean = false
 )

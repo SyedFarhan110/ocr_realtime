@@ -31,31 +31,37 @@ class MainActivity : AppCompatActivity() {
         val resultText = findViewById<TextView>(R.id.result_text)
 
         initBtn.setOnClickListener {
-            // 配置
+            // Configuration
             val config = OcrConfig()
             //config.labelPath = null
 
-            config.modelPath = "models/ch_PP-OCRv4" // 不使用 "/" 开头的路径表示安装包中 assets 目录下的文件，例如当前表示 assets/models/ocr_v2_for_cpu
-            //config.modelPath = "/sdcard/Android/data/com.equationl.paddleocr4android.app/files/models" // 使用 "/" 表示手机储存路径，测试时请将下载的三个模型放置于该目录下
-            config.clsModelFilename = "cls.nb" // cls 模型文件名
-            config.detModelFilename = "det.nb" // det 模型文件名
-            config.recModelFilename = "rec.nb" // rec 模型文件名
+            // Model path: without "/" means assets folder inside APK
+            config.modelPath = "models/ch_PP-OCRv4" 
+            //config.modelPath = "/sdcard/Android/data/com.equationl.paddleocr4android.app/files/models"
+            // Using "/" means a path on phone storage; put downloaded models in this folder for testing
 
-            // 运行全部模型
-            // 请根据需要配置，三项全开识别率最高；如果只开识别几乎无法正确识别，至少需要搭配检测或分类其中之一
-            // 也可单独运行 检测模型 获取文本位置
+            // Model filenames
+            config.clsModelFilename = "cls.nb" // classification model file
+            config.detModelFilename = "det.nb" // detection model file
+            config.recModelFilename = "rec.nb" // recognition model file
+
+            // Run all models
+            // Using all three models gives the best recognition accuracy
+            // If only recognition is enabled, the results may be very poor
+            // At minimum, detection or classification should be enabled
             config.isRunDet = true
             config.isRunCls = true
             config.isRunRec = true
 
-            // 使用所有核心运行
+            // Use all CPU cores
             config.cpuPowerMode = CpuPowerMode.LITE_POWER_FULL
 
-            // 绘制文本位置
+            // Draw bounding boxes for detected text
             config.isDrwwTextPositionBox = true
 
-            // 1.同步初始化
-            /*ocr.initModelSync(config).fold(
+            // 1. Synchronous initialization (commented out)
+            /*
+            ocr.initModelSync(config).fold(
                 {
                     if (it) {
                         Log.i(TAG, "onCreate: init success")
@@ -64,34 +70,36 @@ class MainActivity : AppCompatActivity() {
                 {
                     it.printStackTrace()
                 }
-            )*/
+            )
+            */
 
-            // 2.异步初始化
-            resultText.text = "开始加载模型"
+            // 2. Asynchronous initialization
+            resultText.text = "Loading model..."
             ocr.initModel(config, object : OcrInitCallback {
                 override fun onSuccess() {
-                    resultText.text = "加载模型成功"
-                    Log.i(TAG, "onSuccess: 初始化成功")
+                    resultText.text = "Model loaded successfully"
+                    Log.i(TAG, "onSuccess: initialization successful")
                 }
 
                 override fun onFail(e: Throwable) {
-                    resultText.text = "加载模型失败: $e"
-                    Log.e(TAG, "onFail: 初始化失败", e)
+                    resultText.text = "Model loading failed: $e"
+                    Log.e(TAG, "onFail: initialization failed", e)
                 }
-
             })
         }
 
         startBtn.setOnClickListener {
-            // 1.同步识别
-            /*val bitmap = BitmapFactory.decodeResource(resources, R.drawable.test2)
+            // 1. Synchronous recognition (commented out)
+            /*
+            val bitmap = BitmapFactory.decodeResource(resources, R.drawable.test2)
             ocr.runSync(bitmap)
 
             val bitmap2 = BitmapFactory.decodeResource(resources, R.drawable.test3)
-            ocr.runSync(bitmap2)*/
+            ocr.runSync(bitmap2)
+            */
 
-            // 2.异步识别
-            resultText.text = "开始识别"
+            // 2. Asynchronous recognition
+            resultText.text = "Starting recognition..."
             val bitmap3 = BitmapFactory.decodeResource(resources, R.drawable.test4)
             ocr.run(bitmap3, object : OcrRunCallback {
                 override fun onSuccess(result: OcrResult) {
@@ -100,16 +108,16 @@ class MainActivity : AppCompatActivity() {
                     val inferenceTime = result.inferenceTime
                     val outputRawResult = result.outputRawResult
 
-                    var text = "识别文字=\n$simpleText\n识别时间=$inferenceTime ms\n更多信息=\n"
+                    var text = "Recognized text=\n$simpleText\nInference time=$inferenceTime ms\nMore details=\n"
 
                     val wordLabels = ocr.getWordLabels()
                     outputRawResult.forEachIndexed { index, ocrResultModel ->
-                        // 文字索引（crResultModel.wordIndex）对应的文字可以从字典（wordLabels） 中获取
+                        // Text index (crResultModel.wordIndex) corresponds to label in wordLabels
                         ocrResultModel.wordIndex.forEach {
                             Log.i(TAG, "onSuccess: text = ${wordLabels[it]}")
                         }
-                        // 文字方向 ocrResultModel.clsLabel 可能为 "0" 或 "180"
-                        text += "$index: 文字方向：${ocrResultModel.clsLabel}；文字方向置信度：${ocrResultModel.clsConfidence}；识别置信度 ${ocrResultModel.confidence}；文字索引位置 ${ocrResultModel.wordIndex}；文字位置：${ocrResultModel.points}\n"
+                        // Text orientation: clsLabel may be "0" or "180"
+                        text += "$index: Text direction: ${ocrResultModel.clsLabel}; Direction confidence: ${ocrResultModel.clsConfidence}; Recognition confidence: ${ocrResultModel.confidence}; Word index positions: ${ocrResultModel.wordIndex}; Text position points: ${ocrResultModel.points}\n"
                     }
 
                     resultText.text = text
@@ -117,17 +125,21 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 override fun onFail(e: Throwable) {
-                    resultText.text = "识别失败：$e"
-                    Log.e(TAG, "onFail: 识别失败！", e)
+                    resultText.text = "Recognition failed: $e"
+                    Log.e(TAG, "onFail: recognition failed", e)
                 }
-
             })
+        }
+        
+        val realtimeBtn = findViewById<Button>(R.id.realtime_btn)
+        realtimeBtn.setOnClickListener {
+             startActivity(android.content.Intent(this, CameraActivity::class.java))
         }
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        // 释放
+        // Release OCR resources
         ocr.releaseModel()
     }
 }
